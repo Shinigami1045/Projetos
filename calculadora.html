@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculadora simples</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body{
+      background:#111;
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+
+    .calculator{
+      width:340px;
+      background:#000;
+      border-radius:40px;
+      padding:20px;
+      box-shadow:
+        0 0 40px rgba(0,0,0,0.7),
+        0 0 10px rgba(255,255,255,0.05);
+    }
+
+    .display{
+      height:120px;
+      display:flex;
+      align-items:flex-end;
+      justify-content:flex-end;
+      color:white;
+      font-size:60px;
+      padding:20px 10px;
+      overflow:hidden;
+      word-break:break-all;
+    }
+
+    .buttons{
+      display:grid;
+      grid-template-columns:repeat(4, 1fr);
+      gap:12px;
+    }
+
+    button{
+      border:none;
+      border-radius:50%;
+      height:70px;
+      width:70px;
+      font-size:28px;
+      cursor:pointer;
+      transition:0.15s;
+      color:white;
+    }
+
+    button:active{
+      transform:scale(0.95);
+      filter:brightness(1.2);
+    }
+
+    .gray{
+      background:#a5a5a5;
+      color:black;
+    }
+
+    .dark{
+      background:#333333;
+    }
+
+    .orange{
+      background:#ff9f0a;
+    }
+
+    .zero{
+      width:152px;
+      border-radius:40px;
+      grid-column:span 2;
+      text-align:left;
+      padding-left:28px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="calculator">
+
+    <div class="display" id="display">0</div>
+
+    <div class="buttons">
+
+      <button class="gray" onclick="clearDisplay()">AC</button>
+      <button class="gray" onclick="toggleSign()">±</button>
+      <button class="gray" onclick="percentage()">%</button>
+      <button class="orange" onclick="chooseOperator('/')">÷</button>
+
+      <button class="dark" onclick="appendNumber('7')">7</button>
+      <button class="dark" onclick="appendNumber('8')">8</button>
+      <button class="dark" onclick="appendNumber('9')">9</button>
+      <button class="orange" onclick="chooseOperator('*')">×</button>
+
+      <button class="dark" onclick="appendNumber('4')">4</button>
+      <button class="dark" onclick="appendNumber('5')">5</button>
+      <button class="dark" onclick="appendNumber('6')">6</button>
+      <button class="orange" onclick="chooseOperator('-')">−</button>
+
+      <button class="dark" onclick="appendNumber('1')">1</button>
+      <button class="dark" onclick="appendNumber('2')">2</button>
+      <button class="dark" onclick="appendNumber('3')">3</button>
+      <button class="orange" onclick="chooseOperator('+')">+</button>
+
+      <button class="dark zero" onclick="appendNumber('0')">0</button>
+      <button class="dark" onclick="appendDot()">.</button>
+      <button class="orange" onclick="calculate()">=</button>
+
+    </div>
+  </div>
+
+  <script>
+
+  const display = document.getElementById("display");
+
+  let currentInput = "0";
+  let previousInput = "";
+  let operator = null;
+
+  function formatNumber(value){
+
+    const number = Number(value);
+
+    if(isNaN(number)) return "0";
+
+    return number.toLocaleString("pt-BR", {
+      maximumFractionDigits: 10
+    });
+  }
+
+  function updateDisplay(){
+    display.innerText = formatNumber(currentInput);
+  }
+
+  function appendNumber(number){
+
+    if(currentInput === "0"){
+      currentInput = number;
+    }else{
+      currentInput += number;
+    }
+
+    updateDisplay();
+  }
+
+  function appendDot(){
+
+    if(!currentInput.includes(".")){
+      currentInput += ".";
+    }
+
+    updateDisplay();
+  }
+
+  function clearDisplay(){
+
+    currentInput = "0";
+    previousInput = "";
+    operator = null;
+
+    updateDisplay();
+  }
+
+  function chooseOperator(op){
+
+    if(operator !== null){
+      calculate();
+    }
+
+    previousInput = currentInput;
+    operator = op;
+    currentInput = "0";
+  }
+
+  function calculate(){
+
+    let result;
+
+    const prev = parseFloat(previousInput);
+    const current = parseFloat(currentInput);
+
+    if(isNaN(prev) || isNaN(current)) return;
+
+    switch(operator){
+
+      case "+":
+        result = prev + current;
+        break;
+
+      case "-":
+        result = prev - current;
+        break;
+
+      case "*":
+        result = prev * current;
+        break;
+
+      case "/":
+        result = prev / current;
+        break;
+
+      default:
+        return;
+    }
+
+    currentInput = result.toString();
+
+    operator = null;
+    previousInput = "";
+
+    updateDisplay();
+  }
+
+  function percentage(){
+
+    currentInput = (
+      parseFloat(currentInput) / 100
+    ).toString();
+
+    updateDisplay();
+  }
+
+  function toggleSign(){
+
+    currentInput = (
+      parseFloat(currentInput) * -1
+    ).toString();
+
+    updateDisplay();
+  }
+
+  updateDisplay();
+
+</script>
+
+</body>
+</html>
